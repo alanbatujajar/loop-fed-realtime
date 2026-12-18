@@ -21,3 +21,8 @@ Buka `index.html` langsung di browser (tanpa build, tanpa dependensi).
 1. Push folder ini ke repo GitHub.
 2. Buka [vercel.com/new](https://vercel.com/new), pilih **Import Git Repository**, pilih repo tersebut.
 3. Framework Preset: **Other**, tanpa build command, output directory root. Klik **Deploy**.
+
+
+## Status
+
+Deploy otomatis ke Vercel dari branch main.
