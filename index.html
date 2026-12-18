@@ -482,9 +482,10 @@
   // ---------- DATA ----------
   var TV_TICKERS = ['OANDA:XAUUSD', 'TVC:USOIL', 'TVC:DXY'];
   var TV_COLUMNS = ['close', 'change', 'change|60', 'Perf.1M'];
+  var USE_PROXY = location.protocol === 'http:' || location.protocol === 'https:';
 
   function fetchTV() {
-    return withTimeout(fetch('https://scanner.tradingview.com/global/scan', {
+    return withTimeout(fetch(USE_PROXY ? '/api/proxy?type=tv' : 'https://scanner.tradingview.com/global/scan', {
       method: 'POST',
       cache: 'no-store',
       headers: { 'Content-Type': 'application/json' },
@@ -505,7 +506,7 @@
   }
 
   function fetchFred(id) {
-    return withTimeout(fetch('https://fred.stlouisfed.org/graph/fredgraph.csv?id=' + id, { cache: 'no-store' })
+    return withTimeout(fetch((USE_PROXY ? '/api/proxy?type=fred&id=' : 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=') + id, { cache: 'no-store' })
       .then(function (res) {
         if (!res.ok) throw new Error('FRED ' + res.status);
         return res.text();
@@ -522,7 +523,7 @@
   }
 
   function fetchCNBC() {
-    var url = 'https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=US10YTIP&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1';
+    var url = USE_PROXY ? '/api/proxy?type=cnbc' : 'https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=US10YTIP&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1';
     return withTimeout(fetch(url, { cache: 'no-store' }).then(function (res) {
       if (!res.ok) throw new Error('CNBC ' + res.status);
       return res.json();

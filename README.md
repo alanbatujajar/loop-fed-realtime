@@ -11,6 +11,7 @@ Dashboard live hubungan Minyak, Inflasi (Breakeven), Fed (Real Yield), Dollar (D
 - Kesimpulan otomatis NAIK / TURUN / NETRAL dengan skor, kekuatan sinyal, dan status Sinkron/Divergen terhadap emas
 - Diagram alur Minyak -> Inflasi -> Fed -> Dollar -> Emas
 - Auto-refresh tiap 60 detik, cache data terakhir di browser
+- Proxy serverless `/api/proxy` (Vercel Function) agar FRED, TradingView, dan CNBC tetap bisa diakses dari HTTPS tanpa masalah CORS
 
 ## Jalankan lokal
 
