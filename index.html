@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loop Fed Real-Time by Letkol Czi Tedi Setia Herlambang</title>
+<meta name="description" content="Diagram live Loop Fed: Emas, Minyak, dan Dollar. Prediksi arah emas 1 jam, 1 hari, dan 1 bulan ke depan, diperbarui otomatis. By Letkol Czi Tedi Setia Herlambang.">
+<meta property="og:title" content="Loop Fed Real-Time by Letkol Czi Tedi Setia Herlambang">
+<meta property="og:description" content="Diagram live Emas, Minyak & Dollar — prediksi arah emas 1 jam, 1 hari, 1 bulan ke depan.">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --bg:#070b14;
+    --panel:rgba(255,255,255,.035);
+    --panel-2:rgba(255,255,255,.055);
+    --border:rgba(255,255,255,.09);
+    --text:#e9eef8;
+    --muted:#8e9bb2;
+    --gold:#e6b450;
+    --oil:#ff8a4c;
+    --dollar:#5b9bff;
+    --violet:#a78bfa;
+    --up:#2fd18b;
+    --down:#f27070;
+    --radius:18px;
+    --max:1180px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(230,180,80,.12), transparent 60%),
+      radial-gradient(800px 520px at -10% 15%, rgba(91,155,255,.10), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  a{color:inherit}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+
+  /* NAV */
+  .nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(7,11,20,.82);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:64px;padding-top:8px;padding-bottom:8px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.08em;font-size:.82rem;text-decoration:none;white-space:nowrap}
+  .brand-dot{width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(230,180,80,.18)}
+  .live-tag{font-size:.6rem;letter-spacing:.14em;color:#8ff0c5;border:1px solid rgba(47,209,139,.35);background:rgba(47,209,139,.1);padding:2px 7px;border-radius:999px;font-weight:700}
+  .nav-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .status{
+    display:inline-flex;align-items:center;gap:8px;font-size:.74rem;color:var(--muted);
+    border:1px solid var(--border);padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.03);
+    font-variant-numeric:tabular-nums;
+  }
+  .status .dot{width:8px;height:8px;border-radius:50%;background:#7c8698;flex:0 0 auto}
+  .status.live .dot{background:var(--up);box-shadow:0 0 0 4px rgba(47,209,139,.16);animation:pulse 2.2s infinite}
+  .status.warn .dot{background:var(--gold);box-shadow:0 0 0 4px rgba(230,180,80,.16)}
+  .status.err .dot{background:var(--down);box-shadow:0 0 0 4px rgba(242,112,112,.16)}
+  .status.loading .dot{background:var(--dollar);animation:pulse 1s infinite}
+  .status .sep{opacity:.4}
+  .status .countdown{color:var(--muted)}
+  .nav-clock{
+    font-size:.78rem;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums;
+    border:1px solid rgba(230,180,80,.28);background:rgba(230,180,80,.08);
+    padding:5px 11px;border-radius:999px;white-space:nowrap;letter-spacing:.02em;
+  }
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,209,139,.35)}70%{box-shadow:0 0 0 7px rgba(47,209,139,0)}100%{box-shadow:0 0 0 0 rgba(47,209,139,0)}}
+  .refresh{
+    appearance:none;cursor:pointer;font:inherit;font-size:.76rem;font-weight:600;
+    color:#14100a;background:linear-gradient(95deg,#f3cf7d,#e6b450);border:1px solid transparent;
+    padding:7px 14px;border-radius:999px;transition:filter .2s, transform .2s;white-space:nowrap;
+  }
+  .refresh:hover{filter:brightness(1.06)}
+  .refresh:active{transform:scale(.97)}
+  .refresh .ico{display:inline-block;margin-right:5px}
+  .refresh.spinning .ico{animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* HERO */
+  .hero{padding:52px 0 34px}
+  .eyebrow{
+    display:inline-flex;align-items:center;flex-wrap:wrap;gap:8px 10px;font-size:.72rem;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:16px;
+  }
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--gold)}
+  h1{font-size:clamp(2rem,4.4vw,3.1rem);line-height:1.08;letter-spacing:-.02em;font-weight:750}
+  h1 .grad{background:linear-gradient(95deg,#f3cf7d 0%,#e6b450 45%,#c98f2c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .byline{margin-top:10px;font-size:.95rem;font-weight:600;color:#d5deed;letter-spacing:.01em}
+  .byline::before{content:"";display:inline-block;width:22px;height:1px;background:var(--gold);vertical-align:middle;margin-right:10px;opacity:.8}
+  .lead{margin-top:16px;max-width:780px;font-size:1rem;color:#b7c3d8}
+  .lead strong{color:var(--text);font-weight:600}
+
+  /* SECTIONS */
+  .sec{padding:44px 0;border-top:1px solid rgba(255,255,255,.05)}
+  .sec-head{margin-bottom:24px}
+  .sec-kicker{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:8px;display:block}
+  h2{font-size:clamp(1.45rem,2.8vw,1.95rem);letter-spacing:-.01em;font-weight:700}
+  .sec-sub{margin-top:8px;color:var(--muted);max-width:820px;font-size:.9rem}
+  .legend{display:inline-flex;gap:10px;margin-left:6px;font-size:.78rem;font-weight:600;white-space:nowrap}
+  .legend .chg{font-variant-numeric:tabular-nums}
+
+  /* VERDICT CARDS */
+  .verdict-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+  .verdict{
+    position:relative;overflow:hidden;border-radius:20px;padding:24px;border:1px solid var(--border);
+    background:var(--panel);transition:transform .25s, border-color .25s;
+  }
+  .verdict:hover{transform:translateY(-3px)}
+  .verdict::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 85% at 100% 0%, var(--glow, transparent), transparent 62%)}
+  .verdict.is-down{border-color:rgba(242,112,112,.35);--glow:rgba(242,112,112,.17)}
+  .verdict.is-up{border-color:rgba(47,209,139,.35);--glow:rgba(47,209,139,.15)}
+  .verdict.is-flat{border-color:rgba(255,255,255,.14);--glow:rgba(255,255,255,.06)}
+  .verdict > *{position:relative;z-index:1}
+  .verdict-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:14px}
+  .tf-label{font-size:.72rem;letter-spacing:.2em;font-weight:700;color:var(--gold)}
+  .tf-sub{font-size:.72rem;color:var(--muted)}
+  .verdict-main{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+  .big-arrow{font-size:2.5rem;line-height:1;font-weight:700}
+  .big-word{font-size:2.05rem;font-weight:800;letter-spacing:.02em;line-height:1}
+  .verdict.is-down .big-arrow,.verdict.is-down .big-word{color:#f58888}
+  .verdict.is-up .big-arrow,.verdict.is-up .big-word{color:#4fe0a4}
+  .verdict.is-flat .big-arrow,.verdict.is-flat .big-word{color:#c2cde0}
+  .verdict-desc{font-size:.86rem;color:#aab7cd;min-height:2.7em}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 18px}
+  .chip{display:inline-flex;align-items:center;gap:5px;font-size:.7rem;font-weight:600;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);color:#c6d1e4;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .chip.up{color:#8ef0c5;border-color:rgba(47,209,139,.3);background:rgba(47,209,139,.08)}
+  .chip.down{color:#ffb3b3;border-color:rgba(242,112,112,.3);background:rgba(242,112,112,.08)}
+  .meter{position:relative;height:8px;border-radius:99px;background:linear-gradient(90deg,#2fd18b 0%,#56627a 50%,#f27070 100%);opacity:.9;margin-top:8px}
+  .meter-mark{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #0b0f1a;transform:translate(-50%,-50%);left:50%;box-shadow:0 0 0 3px rgba(255,255,255,.16);transition:left .6s ease}
+  .meter-labels{display:flex;justify-content:space-between;font-size:.64rem;color:var(--muted);margin-top:6px;letter-spacing:.03em}
+  .verdict-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;font-size:.72rem;color:var(--muted);flex-wrap:wrap}
+  .sync{font-size:.68rem;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+  .sync.ok{color:#8ef0c5;background:rgba(47,209,139,.1);border-color:rgba(47,209,139,.28)}
+  .sync.bad{color:#ffcf9a;background:rgba(255,138,76,.1);border-color:rgba(255,138,76,.28)}
+  .sync.na{color:var(--muted);background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1)}
+  .skeleton-card{min-height:300px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.85rem;border:1px dashed var(--border);border-radius:20px}
+
+  /* TIMELINE / JAM WIB */
+  .timeline-bar{display:grid;grid-template-columns:1.5fr 1fr 1.15fr 1.15fr;gap:12px;margin-bottom:18px}
+  .tl-item{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:13px 16px;min-width:0}
+  .tl-clock{border-color:rgba(230,180,80,.3);background:rgba(230,180,80,.07)}
+  .tl-k{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;display:block;margin-bottom:4px}
+  .tl-v{font-size:.92rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text);display:block;line-height:1.35}
+  .tl-v small{display:block;font-size:.7rem;font-weight:500;color:var(--gold);margin-top:3px}
+  .tl-clock .tl-v{color:var(--gold);font-size:1rem;letter-spacing:.01em}
+  .timeline-note{margin:-6px 0 18px;font-size:.74rem;color:var(--muted)}
+  @media (max-width:940px){.timeline-bar{grid-template-columns:1fr 1fr}}
+  @media (max-width:560px){.timeline-bar{grid-template-columns:1fr}}
+
+  /* DIAGRAM */
+  .flow{display:grid;grid-template-columns:1fr 26px 1fr 26px 1fr 26px 1fr 26px 1fr;gap:8px;align-items:stretch}
+  .conn{display:flex;align-items:center;justify-content:center;color:rgba(230,180,80,.8);font-size:1.15rem;font-weight:700;user-select:none}
+  .node{
+    background:var(--panel);border:1px solid var(--border);border-top:3px solid var(--tone,var(--gold));
+    border-radius:16px;padding:16px 14px;display:flex;flex-direction:column;min-width:0;
+    transition:background .25s, transform .25s;
+  }
+  .node:hover{background:var(--panel-2);transform:translateY(-2px)}
+  .node-head{display:flex;align-items:flex-start;gap:9px;margin-bottom:8px}
+  .node-dot{width:9px;height:9px;border-radius:50%;background:var(--tone,var(--gold));flex:0 0 auto;margin-top:5px;box-shadow:0 0 0 3px rgba(255,255,255,.06)}
+  .node-name{font-weight:700;font-size:.95rem;line-height:1.2}
+  .node-ticker{font-size:.62rem;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;margin-top:2px}
+  .node-price{font-size:1.42rem;font-weight:750;letter-spacing:-.01em;font-variant-numeric:tabular-nums;line-height:1.2;margin-bottom:12px}
+  .node-rows{display:flex;flex-direction:column;margin-top:auto}
+  .nrow{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px dashed rgba(255,255,255,.08);font-size:.78rem}
+  .nrow .tf{font-size:.62rem;letter-spacing:.1em;color:var(--muted);font-weight:600}
+  .nrow .chg{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .chg.up{color:var(--up)}
+  .chg.down{color:var(--down)}
+  .chg.flat{color:#9aa7bd}
+  .node-foot{margin-top:10px;font-size:.64rem;color:var(--muted);line-height:1.35}
+  .node.is-gold{background:linear-gradient(180deg,rgba(230,180,80,.14),rgba(255,255,255,.04));border-color:rgba(230,180,80,.4);box-shadow:0 10px 30px -12px rgba(230,180,80,.25)}
+  .diagram-note{margin-top:16px;font-size:.78rem;color:var(--muted);max-width:900px}
+  @media (max-width:980px){
+    .flow{grid-template-columns:1fr;gap:4px}
+    .conn{transform:rotate(90deg);height:22px}
+  }
+
+  /* TABLE */
+  .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius);background:var(--panel)}
+  table{width:100%;border-collapse:collapse;min-width:720px;font-size:.86rem}
+  thead th{text-align:left;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:13px 18px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.02);white-space:nowrap}
+  tbody td{padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle;color:#aebacf;font-variant-numeric:tabular-nums}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover td{background:rgba(255,255,255,.02)}
+  tbody td.ind{color:var(--text);font-weight:650}
+  tbody td.ind small{display:block;font-weight:400;color:var(--muted);font-size:.7rem;margin-top:1px}
+  td .chg{font-weight:650}
+  .src{font-size:.74rem;color:var(--muted);white-space:nowrap}
+
+  /* NOTES */
+  .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+  .note{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:24px}
+  .note h3{font-size:1rem;margin-bottom:10px;font-weight:700}
+  .note p{font-size:.86rem;color:#a9b6cc}
+  .note p b{color:var(--text);font-weight:600}
+  .links{list-style:none;display:flex;flex-direction:column;gap:7px}
+  .links a{color:var(--gold);text-decoration:none;font-size:.86rem;font-weight:600;border-bottom:1px solid transparent;transition:border-color .2s;width:fit-content}
+  .links a:hover{border-color:var(--gold)}
+  .links a::after{content:" \2197";font-size:.78em;opacity:.7}
+
+  footer{border-top:1px solid var(--border);padding:30px 0 44px}
+  .foot-inner{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center}
+  .foot-inner p{font-size:.78rem;color:var(--muted);max-width:760px}
+  .foot-brand{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+
+  @media (max-width:640px){
+    .hero{padding:40px 0 26px}
+    .sec{padding:36px 0}
+    .verdict{padding:20px}
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top"><span class="brand-dot"></span>LOOP FED <span class="live-tag">LIVE</span></a>
+    <div class="nav-right">
+      <span class="nav-clock" id="navClock">--:--:-- WIB</span>
+      <span class="status loading" id="status">
+        <span class="dot"></span>
+        <span id="statusText">Memuat data live&hellip;</span>
+        <span class="sep">&middot;</span>
+        <span class="countdown" id="countdown">60d</span>
+      </span>
+      <button class="refresh" id="refreshBtn" type="button" title="Muat ulang data sekarang"><span class="ico">&#8635;</span>Refresh</button>
+    </div>
+  </div>
+</nav>
+
+<header class="wrap hero" id="top">
+  <span class="eyebrow">Diagram Live &middot; Emas &middot; Minyak &middot; Dollar</span>
+  <h1>Loop Fed <span class="grad">Real-Time</span></h1>
+  <p class="byline">by Letkol Czi Tedi Setia Herlambang</p>
+  <p class="lead">
+    Terhubung langsung ke data pasar online. Prediksi arah <strong>naik/turun emas</strong> untuk
+    <strong>1 jam ke depan</strong>, <strong>1 hari ke depan</strong>, dan <strong>1 bulan ke depan</strong>
+    dihitung otomatis dari rantai minyak &rarr; inflasi &rarr; Fed &rarr; dollar &rarr; emas, dan diperbarui terus-menerus.
+  </p>
+</header>
+
+<section id="kesimpulan" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-kicker">Kesimpulan Otomatis &middot; Rolling</span>
+      <h2>Prediksi Arah Emas: 1 Jam, 1 Hari, 1 Bulan ke Depan</h2>
+      <p class="sec-sub">Skor loop = tekanan fundamental terhadap emas, dihitung ulang otomatis setiap 60 detik. Positif (merah) = hawkish, emas cenderung turun. Negatif (hijau) = dovish, emas cenderung naik. Ambang netral &plusmn;0,20.</p>
+    </div>
+    <div class="timeline-bar">
+      <div class="tl-item tl-clock">
+        <span class="tl-k">Waktu Indonesia Barat (WIB)</span>
+        <span class="tl-v" id="wibClockFull">&mdash;</span>
+      </div>
+      <div class="tl-item">
+        <span class="tl-k">Akhir prediksi 1 jam ke depan</span>
+        <span class="tl-v"><span id="endHBig">&mdash;</span><small id="endHSub">&mdash;</small></span>
+      </div>
+      <div class="tl-item">
+        <span class="tl-k">Akhir prediksi 1 hari ke depan</span>
+        <span class="tl-v"><span id="endDBig">&mdash;</span><small id="endDSub">&mdash;</small></span>
+      </div>
+      <div class="tl-item">
+        <span class="tl-k">Akhir prediksi 1 bulan ke depan</span>
+        <span class="tl-v"><span id="endMBig">&mdash;</span><small id="endMSub">&mdash;</small></span>
+      </div>
+    </div>
+    <p class="timeline-note">Jam akhir prediksi bersifat rolling dan terus bergerak mengikuti waktu WIB: 1 jam ke depan = jendela 1 jam dari sekarang, 1 hari ke depan = 24 jam dari sekarang, 1 bulan ke depan = 1 bulan kalender dari sekarang. Data live diperbarui tiap 60 detik, jam diperbarui tiap detik.</p>
+    <div class="verdict-grid" id="verdicts">
+      <div class="skeleton-card">Memuat data pasar&hellip;</div>
+      <div class="skeleton-card">Memuat data pasar&hellip;</div>
+      <div class="skeleton-card">Memuat data pasar&hellip;</div>
+    </div>
+  </div>
+</section>
+
+<section id="diagram" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-kicker">Diagram</span>
+      <h2>Rantai Transmisi Loop Fed</h2>
+      <p class="sec-sub">
+        Momentum aktual 1 jam, 1 hari, dan 1 bulan terakhir sebagai dasar proyeksi ke depan.
+        <span class="legend"><span class="chg up">&#8593; naik</span> <span class="chg down">&#8595; turun</span> <span class="chg flat">&#8594; datar</span></span>
+      </p>
+    </div>
+    <div class="flow" id="flow" aria-live="polite"></div>
+    <p class="diagram-note">
+      Panah = arah transmisi: Minyak &rarr; Inflasi (breakeven) &rarr; Fed / Real Yield &rarr; Dollar &rarr; Emas.
+      Real yield juga menekan emas langsung lewat opportunity cost. Harga emas, minyak, dan DXY live dari TradingView;
+      real yield &amp; breakeven memakai data CNBC/FRED (harian/intraday) karena seri TIPS tidak diperbarui per jam.
+    </p>
+  </div>
+</section>
+
+<section id="rincian" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-kicker">Rincian Angka</span>
+      <h2>Data Live per Indikator</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Indikator</th><th>Nilai terakhir</th><th>1 Jam</th><th>1 Hari</th><th>1 Bulan</th><th>Sumber</th></tr>
+        </thead>
+        <tbody id="detailBody">
+          <tr><td colspan="6" style="text-align:center;color:var(--muted)">Memuat data&hellip;</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="sumber" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-kicker">Verifikasi &amp; Catatan</span>
+      <h2>Cara baca &amp; sumber online</h2>
+    </div>
+    <div class="notes">
+      <article class="note">
+        <h3>Cara baca kesimpulan</h3>
+        <p>Skor loop menggabungkan momentum empat indikator: <b>Real Yield (40%)</b>, <b>DXY (30%)</b>, <b>Minyak (15%)</b>, <b>Breakeven (15%)</b>, lalu dibaca sebagai proyeksi arah emas <b>1 jam / 1 hari / 1 bulan ke depan</b>. Skor &ge; +0,20 = emas cenderung <b>turun</b>; &le; &minus;0,20 = emas cenderung <b>naik</b>; di antaranya netral. Label <b>Sinkron/Divergen</b> membandingkan proyeksi dengan momentum emas saat ini.</p>
+      </article>
+      <article class="note">
+        <h3>Pengecualian penting</h3>
+        <p>Model mengasumsikan loop standar (supply shock minyak &rarr; inflasi &rarr; Fed). Saat <b>geopolitik / risk-off</b>, minyak, dollar, dan emas bisa naik bersamaan sehingga hasil loop bisa divergen. Data FRED (DFII10, T10YIE) diperbarui harian; TradingView dan CNBC diperbarui live. Halaman refresh otomatis tiap 60 detik.</p>
+      </article>
+      <article class="note">
+        <h3>Verifikasi manual</h3>
+        <ul class="links">
+          <li><a href="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html" target="_blank" rel="noopener">CME FedWatch</a></li>
+          <li><a href="https://fred.stlouisfed.org/series/DFII10" target="_blank" rel="noopener">FRED DFII10 (real yield)</a></li>
+          <li><a href="https://fred.stlouisfed.org/series/T10YIE" target="_blank" rel="noopener">FRED T10YIE (breakeven)</a></li>
+          <li><a href="https://www.clevelandfed.org/indicators-and-data/inflation-nowcasting" target="_blank" rel="noopener">Cleveland Fed Nowcasting</a></li>
+          <li><a href="https://www.tradingview.com/symbols/XAUUSD/" target="_blank" rel="noopener">TradingView XAUUSD</a></li>
+          <li><a href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener">ForexFactory Calendar</a></li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-inner">
+    <p>Data live: TradingView (XAUUSD, WTI, DXY) &middot; FRED (DFII10, T10YIE) &middot; CNBC (US10YTIP). Ringkasan edukasi, bukan saran investasi. Selalu verifikasi sebelum mengambil keputusan.</p>
+    <span class="foot-brand">Loop Fed Real-Time &middot; By Letkol Czi Tedi Setia Herlambang</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (s) { return document.querySelector(s); };
+  var CACHE_KEY = 'loopfed-live-v2';
+  var FRED_TTL = 5 * 60 * 1000;
+  var REFRESH_MS = 60 * 1000;
+
+  var TFS = [
+    { key: 'h', label: '1 JAM KE DEPAN', shortLabel: '1 JAM', sub: 'momentum 1 jam terakhir', forward: '1 jam ke depan', pctTh: 0.05, bpsTh: 0.5 },
+    { key: 'd', label: '1 HARI KE DEPAN', shortLabel: '1 HARI', sub: 'momentum 1 hari terakhir', forward: '1 hari ke depan', pctTh: 0.15, bpsTh: 1.0 },
+    { key: 'm', label: '1 BULAN KE DEPAN', shortLabel: '1 BULAN', sub: 'momentum 1 bulan terakhir', forward: '1 bulan ke depan', pctTh: 0.50, bpsTh: 5.0 }
+  ];
+
+  var NODES = [
+    { id: 'oil', name: 'Minyak', ticker: 'WTI \u00b7 USOIL', tone: '#ff8a4c', foot: 'OPEC+ \u00b7 stok AS (EIA)' },
+    { id: 'inf', name: 'Inflasi', ticker: 'Breakeven 10Y \u00b7 T10YIE', tone: '#f27070', foot: 'Ekspektasi inflasi \u00b7 FRED' },
+    { id: 'fed', name: 'Fed / Real Yield', ticker: '10Y TIPS \u00b7 DFII10', tone: '#a78bfa', foot: 'Suku bunga riil \u00b7 CNBC/FRED' },
+    { id: 'usd', name: 'Dollar', ticker: 'DXY', tone: '#5b9bff', foot: 'Indeks USD \u00b7 EUR 57%' },
+    { id: 'gold', name: 'Emas', ticker: 'XAU/USD spot', tone: '#e6b450', foot: 'Harga dalam USD', gold: true }
+  ];
+
+  var fmtNum = function (v, d) {
+    return new Intl.NumberFormat('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
+  };
+  var fmtPct = function (v) { return (v > 0 ? '+' : '') + fmtNum(v, 2) + '%'; };
+  var fmtBps = function (v) { return (v > 0 ? '+' : '') + fmtNum(v, 1) + ' bp'; };
+  var arrow = function (d) { return d > 0 ? '\u2191' : d < 0 ? '\u2193' : '\u2192'; };
+  var clsOf = function (d) { return d > 0 ? 'up' : d < 0 ? 'down' : 'flat'; };
+  var scoreText = function (v) { return (v > 0 ? '+' : '') + fmtNum(v, 2); };
+  var wibTimeFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+  var wibDateFmt = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+  var wibTime = function () { return wibTimeFmt.format(new Date()) + ' WIB'; };
+  var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+  var DOW_ID = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+  var MON_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+  function tzParts(date, tz) {
+    var p = {};
+    new Intl.DateTimeFormat('en-GB', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(date).forEach(function (x) { p[x.type] = x.value; });
+    return p;
+  }
+  function wibHM(date) {
+    var p = tzParts(date, 'Asia/Jakarta');
+    return pad2(+p.hour) + ':' + p.minute;
+  }
+  function wibHMS(date) {
+    var p = tzParts(date, 'Asia/Jakarta');
+    return pad2(+p.hour) + ':' + p.minute + ':' + p.second;
+  }
+  function wibDateShort(date) {
+    var p = tzParts(date, 'Asia/Jakarta');
+    var dow = new Date(Date.UTC(+p.year, +p.month - 1, +p.day)).getUTCDay();
+    return DOW_ID[dow] + ' ' + (+p.day) + ' ' + MON_ID[+p.month - 1];
+  }
+  function wibDateLong(date) {
+    var p = tzParts(date, 'Asia/Jakarta');
+    return (+p.day) + ' ' + MON_ID[+p.month - 1] + ' ' + p.year;
+  }
+  function addMonthsWib(now, n) {
+    var p = tzParts(now, 'Asia/Jakarta');
+    var y = +p.year, mo = +p.month - 1 + n, d = +p.day;
+    var last = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
+    if (d > last) d = last;
+    return new Date(Date.UTC(y, mo, d, (+p.hour) - 7, +p.minute, +p.second));
+  }
+  function computeEnds(now) {
+    var eH = new Date(now.getTime() + 3600000);
+    var eD = new Date(now.getTime() + 86400000);
+    var eM = addMonthsWib(now, 1);
+    return {
+      h: {
+        big: wibHMS(eH) + ' WIB',
+        sub: 'jendela ' + wibHM(now) + ' \u2192 ' + wibHM(eH) + ' WIB \u00b7 rolling',
+        card: 's/d ' + wibHM(eH) + ' WIB'
+      },
+      d: {
+        big: wibDateShort(eD) + ' \u00b7 ' + wibHMS(eD) + ' WIB',
+        sub: '24 jam ke depan \u00b7 rolling',
+        card: 's/d ' + wibDateShort(eD) + ' ' + wibHM(eD) + ' WIB'
+      },
+      m: {
+        big: wibDateLong(eM) + ' \u00b7 ' + wibHMS(eM) + ' WIB',
+        sub: '1 bulan ke depan \u00b7 rolling',
+        card: 's/d ' + wibDateLong(eM) + ' ' + wibHM(eM) + ' WIB'
+      }
+    };
+  }
+  function setText(sel, txt) { var el = $(sel); if (el) el.textContent = txt; }
+  function tickClock() {
+    var now = new Date();
+    var t = wibTimeFmt.format(now) + ' WIB';
+    setText('#navClock', t);
+    setText('#wibClockFull', wibDateFmt.format(now) + ' \u00b7 ' + t);
+    var e = computeEnds(now);
+    setText('#endHBig', e.h.big); setText('#endHSub', e.h.sub);
+    setText('#endDBig', e.d.big); setText('#endDSub', e.d.sub);
+    setText('#endMBig', e.m.big); setText('#endMSub', e.m.sub);
+    setText('#cardEndH', e.h.card); setText('#cardEndD', e.d.card); setText('#cardEndM', e.m.card);
+  }
+  var dateID = function (iso) {
+    try {
+      return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso + 'T00:00:00Z'));
+    } catch (e) { return iso; }
+  };
+  var withTimeout = function (promise, ms) {
+    return new Promise(function (resolve, reject) {
+      var t = setTimeout(function () { reject(new Error('timeout')); }, ms);
+      promise.then(function (v) { clearTimeout(t); resolve(v); }, function (e) { clearTimeout(t); reject(e); });
+    });
+  };
+
+  function rowPct(v, tf) {
+    if (v === null || v === undefined || !isFinite(v)) return { avail: false, dir: 0, text: '\u2014', cls: 'flat' };
+    var dir = v > tf.pctTh ? 1 : v < -tf.pctTh ? -1 : 0;
+    return { avail: true, dir: dir, text: arrow(dir) + ' ' + fmtPct(v), cls: clsOf(dir) };
+  }
+  function rowBps(v, tf) {
+    if (v === null || v === undefined || !isFinite(v)) return { avail: false, dir: 0, text: '\u2014', cls: 'flat' };
+    var dir = v > tf.bpsTh ? 1 : v < -tf.bpsTh ? -1 : 0;
+    return { avail: true, dir: dir, text: arrow(dir) + ' ' + fmtBps(v), cls: clsOf(dir) };
+  }
+
+  // ---------- DATA ----------
+  var TV_TICKERS = ['OANDA:XAUUSD', 'TVC:USOIL', 'TVC:DXY'];
+  var TV_COLUMNS = ['close', 'change', 'change|60', 'Perf.1M'];
+
+  function fetchTV() {
+    return withTimeout(fetch('https://scanner.tradingview.com/global/scan', {
+      method: 'POST',
+      cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ symbols: { tickers: TV_TICKERS, query: { types: [] } }, columns: TV_COLUMNS })
+    }).then(function (res) {
+      if (!res.ok) throw new Error('TV ' + res.status);
+      return res.json();
+    }).then(function (json) {
+      var map = {};
+      (json.data || []).forEach(function (row) {
+        var o = {};
+        TV_COLUMNS.forEach(function (c, i) { o[c] = row.d[i]; });
+        map[row.s] = o;
+      });
+      if (!map['OANDA:XAUUSD'] || !map['TVC:USOIL'] || !map['TVC:DXY']) throw new Error('TV data kosong');
+      return map;
+    }), 12000);
+  }
+
+  function fetchFred(id) {
+    return withTimeout(fetch('https://fred.stlouisfed.org/graph/fredgraph.csv?id=' + id, { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('FRED ' + res.status);
+        return res.text();
+      }).then(function (text) {
+        var rows = [];
+        text.trim().split(/\r?\n/).slice(1).forEach(function (line) {
+          var parts = line.split(',');
+          var v = parseFloat(parts[1]);
+          if (parts[0] && isFinite(v)) rows.push({ d: parts[0], v: v });
+        });
+        if (rows.length < 25) throw new Error('FRED data kurang');
+        return rows;
+      }), 12000);
+  }
+
+  function fetchCNBC() {
+    var url = 'https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=US10YTIP&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1';
+    return withTimeout(fetch(url, { cache: 'no-store' }).then(function (res) {
+      if (!res.ok) throw new Error('CNBC ' + res.status);
+      return res.json();
+    }).then(function (json) {
+      var q = json.FormattedQuoteResult.FormattedQuote[0];
+      var last = parseFloat(String(q.last).replace('%', ''));
+      var prev = parseFloat(String(q.previous_day_closing).replace('%', ''));
+      var chg = parseFloat(q.change);
+      if (!isFinite(chg)) chg = last - prev;
+      if (!isFinite(last)) throw new Error('CNBC data kosong');
+      return { last: last, prev: prev, chgBps: chg * 100, time: q.last_time || null };
+    }), 10000);
+  }
+
+  function fredChanges(rows) {
+    var last = rows[rows.length - 1];
+    var prev = rows[rows.length - 2];
+    var lastMs = new Date(last.d + 'T00:00:00Z').getTime();
+    var cutoff = lastMs - 30 * 86400000;
+    var old = rows[0];
+    for (var i = rows.length - 1; i >= 0; i--) {
+      if (new Date(rows[i].d + 'T00:00:00Z').getTime() <= cutoff) { old = rows[i]; break; }
+    }
+    return {
+      last: last.v, date: last.d, prev: prev.v,
+      dayBps: (last.v - prev.v) * 100,
+      monthBps: (last.v - old.v) * 100,
+      oldDate: old.d
+    };
+  }
+
+  // ---------- MODEL ----------
+  function buildModel(st) {
+    if (!st.tv) return null;
+    var gold = st.tv['OANDA:XAUUSD'], oil = st.tv['TVC:USOIL'], dxy = st.tv['TVC:DXY'];
+    if (!gold || !oil || !dxy) return null;
+    var dfl = st.fred && st.fred.DFII10 ? fredChanges(st.fred.DFII10) : null;
+    var t10 = st.fred && st.fred.T10YIE ? fredChanges(st.fred.T10YIE) : null;
+    var cn = st.cnbc || null;
+
+    var ryLevel = cn ? cn.last : (dfl ? dfl.last : null);
+    var ryH = cn ? cn.chgBps : (dfl ? dfl.dayBps : null);
+    var ryD = cn ? cn.chgBps : (dfl ? dfl.dayBps : null);
+    var ryM = dfl ? dfl.monthBps : null;
+    var beH = null;
+    var beD = t10 ? t10.dayBps : null;
+    var beM = t10 ? t10.monthBps : null;
+
+    var pctOf = function (row, key) {
+      return key === 'h' ? row['change|60'] : key === 'd' ? row.change : row['Perf.1M'];
+    };
+
+    var nodeData = {
+      oil: { level: '$' + fmtNum(oil.close, 2), rows: TFS.map(function (tf) { return rowPct(pctOf(oil, tf.key), tf); }) },
+      inf: { level: t10 ? fmtNum(t10.last, 2) + '%' : '\u2014', rows: [rowBps(beH, TFS[0]), rowBps(beD, TFS[1]), rowBps(beM, TFS[2])] },
+      fed: { level: ryLevel != null ? fmtNum(ryLevel, 2) + '%' : '\u2014', rows: [rowBps(ryH, TFS[0]), rowBps(ryD, TFS[1]), rowBps(ryM, TFS[2])] },
+      usd: { level: fmtNum(dxy.close, 2), rows: TFS.map(function (tf) { return rowPct(pctOf(dxy, tf.key), tf); }) },
+      gold: { level: '$' + fmtNum(gold.close, 2), rows: TFS.map(function (tf) { return rowPct(pctOf(gold, tf.key), tf); }) }
+    };
+
+    var verdicts = {};
+    TFS.forEach(function (tf) {
+      var sig = [
+        { label: 'Real Yield', weight: 0.40, row: rowBps(tf.key === 'm' ? ryM : tf.key === 'd' ? ryD : ryH, tf) },
+        { label: 'DXY', weight: 0.30, row: rowPct(pctOf(dxy, tf.key), tf) },
+        { label: 'Minyak', weight: 0.15, row: rowPct(pctOf(oil, tf.key), tf) },
+        { label: 'Breakeven', weight: 0.15, row: rowBps(tf.key === 'h' ? null : tf.key === 'd' ? beD : beM, tf) }
+      ];
+      var num = 0, den = 0;
+      sig.forEach(function (s) {
+        if (s.row.avail) { num += s.row.dir * s.weight; den += s.weight; }
+      });
+      var score = den > 0 ? num / den : 0;
+      var verdict = score >= 0.20 ? 'TURUN' : score <= -0.20 ? 'NAIK' : 'NETRAL';
+      var cls = verdict === 'TURUN' ? 'is-down' : verdict === 'NAIK' ? 'is-up' : 'is-flat';
+      var abs = Math.abs(score);
+      var strength = abs >= 0.55 ? 'Kuat' : abs >= 0.30 ? 'Sedang' : 'Lemah';
+      if (verdict === 'NETRAL') strength = 'Sinyal campuran';
+
+      var ups = sig.filter(function (s) { return s.row.avail && s.row.dir > 0; }).map(function (s) { return s.label; });
+      var downs = sig.filter(function (s) { return s.row.avail && s.row.dir < 0; }).map(function (s) { return s.label; });
+      var desc;
+      var fwd = ' dalam ' + tf.forward + '.';
+      if (verdict === 'TURUN') {
+        desc = 'Tekanan hawkish: ' + ups.join(', ') + ' naik \u2192 emas cenderung turun' + fwd;
+      } else if (verdict === 'NAIK') {
+        desc = 'Tekanan dovish: ' + downs.join(', ') + ' turun \u2192 emas cenderung naik' + fwd;
+      } else if (ups.length && downs.length) {
+        desc = 'Sinyal campuran: ' + ups.join(', ') + ' naik; ' + downs.join(', ') + ' turun \u2014 saling meniadakan, pasar cenderung konsolidasi' + fwd;
+      } else if (ups.length) {
+        desc = 'Tekanan hawkish ringan dari ' + ups.join(', ') + ' naik, tapi belum cukup kuat \u2014 pasar cenderung konsolidasi' + fwd;
+      } else if (downs.length) {
+        desc = 'Tekanan dovish ringan dari ' + downs.join(', ') + ' turun, tapi belum cukup kuat \u2014 pasar cenderung konsolidasi' + fwd;
+      } else {
+        desc = 'Semua indikator masih datar \u2014 belum ada arah jelas' + fwd;
+      }
+
+      var gp = pctOf(gold, tf.key);
+      var gRow = rowPct(gp, tf);
+      var syncCls = 'na', syncText = 'Loop netral';
+      if (verdict !== 'NETRAL' && gp !== null && isFinite(gp)) {
+        var expected = verdict === 'TURUN' ? -1 : 1;
+        if (gRow.dir === expected) { syncCls = 'ok'; syncText = 'Sinkron \u00b7 emas ' + fmtPct(gp); }
+        else if (gRow.dir === -expected) { syncCls = 'bad'; syncText = 'Divergen \u00b7 emas ' + fmtPct(gp); }
+        else { syncCls = 'na'; syncText = 'Belum jelas \u00b7 emas ' + fmtPct(gp); }
+      }
+
+      verdicts[tf.key] = {
+        tf: tf, verdict: verdict, cls: cls, score: score, strength: strength,
+        desc: desc, sig: sig, syncCls: syncCls, syncText: syncText
+      };
+    });
+
+    return { gold: gold, oil: oil, dxy: dxy, dfl: dfl, t10: t10, cn: cn, nodeData: nodeData, verdicts: verdicts };
+  }
+
+  // ---------- RENDER ----------
+  function renderSummary(m) {
+    $('#verdicts').innerHTML = TFS.map(function (tf) {
+      var v = m.verdicts[tf.key];
+      var chips = v.sig.filter(function (s) { return s.row.avail; }).map(function (s) {
+        return '<span class="chip ' + s.row.cls + '">' + s.label + ' ' + s.row.text + '</span>';
+      }).join('');
+      var pos = Math.max(4, Math.min(96, (v.score + 1) / 2 * 100));
+      var a = v.verdict === 'TURUN' ? '\u2193' : v.verdict === 'NAIK' ? '\u2191' : '\u2192';
+      return '<article class="verdict ' + v.cls + '">' +
+        '<div class="verdict-top"><span class="tf-label">' + tf.label + '</span><span class="tf-sub">' + tf.sub + ' \u00b7 <span id="cardEnd' + tf.key.toUpperCase() + '"></span></span></div>' +
+        '<div class="verdict-main"><span class="big-arrow">' + a + '</span><span class="big-word">' + v.verdict + '</span></div>' +
+        '<p class="verdict-desc">' + v.desc + '</p>' +
+        '<div class="chips">' + chips + '</div>' +
+        '<div class="meter"><span class="meter-mark" style="left:' + pos.toFixed(1) + '%"></span></div>' +
+        '<div class="meter-labels"><span>Dovish \u00b7 Emas naik</span><span>Hawkish \u00b7 Emas turun</span></div>' +
+        '<div class="verdict-foot"><span>Skor ' + scoreText(v.score) + ' \u00b7 ' + v.strength + '</span><span class="sync ' + v.syncCls + '">' + v.syncText + '</span></div>' +
+      '</article>';
+    }).join('');
+  }
+
+  function renderDiagram(m) {
+    var html = '';
+    NODES.forEach(function (n, i) {
+      if (i > 0) html += '<div class="conn" aria-hidden="true">\u2192</div>';
+      var d = m.nodeData[n.id];
+      var rows = TFS.map(function (tf, idx) {
+        var r = d.rows[idx];
+        return '<div class="nrow"><span class="tf">' + tf.shortLabel + '</span><span class="chg ' + r.cls + '">' + r.text + '</span></div>';
+      }).join('');
+      html += '<div class="node' + (n.gold ? ' is-gold' : '') + '" style="--tone:' + n.tone + '">' +
+        '<div class="node-head"><span class="node-dot"></span><div><div class="node-name">' + n.name + '</div><div class="node-ticker">' + n.ticker + '</div></div></div>' +
+        '<div class="node-price">' + d.level + '</div>' +
+        '<div class="node-rows">' + rows + '</div>' +
+        '<div class="node-foot">' + n.foot + '</div>' +
+      '</div>';
+    });
+    $('#flow').innerHTML = html;
+  }
+
+  function renderTable(m) {
+    var rows = [
+      { name: 'Emas', sub: 'XAU/USD spot', level: m.nodeData.gold.level, rows: m.nodeData.gold.rows, src: 'TradingView' },
+      { name: 'Minyak WTI', sub: 'USOIL', level: m.nodeData.oil.level, rows: m.nodeData.oil.rows, src: 'TradingView' },
+      { name: 'Breakeven 10Y', sub: 'Ekspektasi inflasi', level: m.nodeData.inf.level, rows: m.nodeData.inf.rows, src: 'FRED' + (m.t10 ? ' \u00b7 ' + dateID(m.t10.date) : '') },
+      { name: 'Real Yield 10Y TIPS', sub: 'Imbal hasil riil', level: m.nodeData.fed.level, rows: m.nodeData.fed.rows, src: 'CNBC' + (m.dfl ? ' / FRED' : '') },
+      { name: 'Dollar Index', sub: 'DXY', level: m.nodeData.usd.level, rows: m.nodeData.usd.rows, src: 'TradingView' }
+    ];
+    $('#detailBody').innerHTML = rows.map(function (r) {
+      var cells = r.rows.map(function (x) {
+        return '<td><span class="chg ' + x.cls + '">' + x.text + '</span></td>';
+      }).join('');
+      return '<tr><td class="ind">' + r.name + '<small>' + r.sub + '</small></td><td>' + r.level + '</td>' + cells + '<td><span class="src">' + r.src + '</span></td></tr>';
+    }).join('');
+  }
+
+  function render() {
+    var m = buildModel(state);
+    window.__loopfed = { state: state, model: m };
+    if (!m) return;
+    renderSummary(m);
+    renderDiagram(m);
+    renderTable(m);
+    tickClock();
+  }
+
+  function setStatus(kind, text) {
+    var el = $('#status');
+    el.className = 'status ' + kind;
+    $('#statusText').textContent = text;
+  }
+
+  // ---------- STATE & REFRESH ----------
+  var state = { tv: null, fred: null, fredTs: 0, cnbc: null, ts: 0 };
+  var nextAt = 0;
+  var refreshing = false;
+
+  async function refresh(manual) {
+    if (refreshing) return;
+    refreshing = true;
+    var btn = $('#refreshBtn');
+    btn.classList.add('spinning');
+    if (!state.tv) setStatus('loading', 'Memuat data live\u2026');
+
+    var now = Date.now();
+    var needFred = manual || !state.fred || (now - state.fredTs > FRED_TTL);
+    var tasks = [
+      fetchTV().then(function (v) { state.tv = v; }),
+      fetchCNBC().then(function (v) { state.cnbc = v; })
+    ];
+    if (needFred) {
+      tasks.push(fetchFred('DFII10').then(function (v) {
+        if (!state.fred) state.fred = {};
+        state.fred.DFII10 = v;
+        state.fredTs = now;
+      }));
+      tasks.push(fetchFred('T10YIE').then(function (v) {
+        if (!state.fred) state.fred = {};
+        state.fred.T10YIE = v;
+      }));
+    }
+    var settled = await Promise.allSettled(tasks);
+    var failed = settled.filter(function (s) { return s.status === 'rejected'; }).length;
+
+    if (state.tv) {
+      state.ts = Date.now();
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ tv: state.tv, fred: state.fred, fredTs: state.fredTs, cnbc: state.cnbc, ts: state.ts }));
+      } catch (e) {}
+      render();
+      if (failed) setStatus('warn', 'Live sebagian \u00b7 ' + failed + ' sumber gagal \u00b7 ' + wibTime());
+      else setStatus('live', 'Live \u00b7 diperbarui ' + wibTime());
+    } else {
+      setStatus('err', 'Gagal memuat data live \u2014 periksa koneksi lalu klik Refresh');
+    }
+
+    refreshing = false;
+    nextAt = Date.now() + REFRESH_MS;
+    btn.classList.remove('spinning');
+  }
+
+  $('#refreshBtn').addEventListener('click', function () { refresh(true); });
+
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  setInterval(function () {
+    var el = $('#countdown');
+    if (el) el.textContent = nextAt ? Math.max(0, Math.ceil((nextAt - Date.now()) / 1000)) + 'd' : '\u2014';
+  }, 1000);
+
+  // init from cache for instant paint, then fetch live
+  try {
+    var raw = localStorage.getItem(CACHE_KEY);
+    if (raw) {
+      var c = JSON.parse(raw);
+      if (c && c.tv) {
+        state.tv = c.tv;
+        state.fred = c.fred || null;
+        state.fredTs = c.fredTs || 0;
+        state.cnbc = c.cnbc || null;
+        render();
+        setStatus('loading', 'Menampilkan data tersimpan \u00b7 memuat live\u2026');
+      }
+    }
+  } catch (e) {}
+
+  refresh(true);
+  setInterval(function () { refresh(false); }, REFRESH_MS);
+})();
+</script>
+</body>
+</html>
