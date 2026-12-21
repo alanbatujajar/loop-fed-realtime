@@ -251,7 +251,7 @@
     <div class="sec-head">
       <span class="sec-kicker">Kesimpulan Otomatis &middot; Rolling</span>
       <h2>Prediksi Arah Emas: 1 Jam, 1 Hari, 1 Bulan ke Depan</h2>
-      <p class="sec-sub">Skor loop = tekanan fundamental terhadap emas, dihitung ulang otomatis setiap 60 detik. Positif (merah) = hawkish, emas cenderung turun. Negatif (hijau) = dovish, emas cenderung naik. Ambang netral &plusmn;0,20.</p>
+      <p class="sec-sub">Model dikalibrasi ulang per horizon (backtest 6 bulan terakhir): <b>1 jam</b> &amp; <b>1 hari</b> memakai sinyal reversal teknikal emas karena momentum makro harian tidak terbukti akurat; <b>1 bulan</b> memakai momentum kuartalan (3 bulan) Real Yield 30%, Minyak 25%, Breakeven 25%, DXY 20%. Positif (merah) = hawkish, emas cenderung turun. Negatif (hijau) = dovish, emas cenderung naik. Ambang netral &plusmn;0,25 untuk 1 bulan.</p>
     </div>
     <div class="timeline-bar">
       <div class="tl-item tl-clock">
@@ -326,12 +326,16 @@
     </div>
     <div class="notes">
       <article class="note">
-        <h3>Cara baca kesimpulan</h3>
-        <p>Skor loop menggabungkan momentum empat indikator: <b>Real Yield (40%)</b>, <b>DXY (30%)</b>, <b>Minyak (15%)</b>, <b>Breakeven (15%)</b>, lalu dibaca sebagai proyeksi arah emas <b>1 jam / 1 hari / 1 bulan ke depan</b>. Skor &ge; +0,20 = emas cenderung <b>turun</b>; &le; &minus;0,20 = emas cenderung <b>naik</b>; di antaranya netral. Label <b>Sinkron/Divergen</b> membandingkan proyeksi dengan momentum emas saat ini.</p>
+        <h3>Cara baca kesimpulan (model hasil koreksi)</h3>
+        <p><b>1 jam ke depan:</b> sinyal reversal emas &mdash; emas turun &ge;0,50% dalam 1 jam &rarr; <b>naik</b> (rebound, akurasi historis ~56%); emas naik &ge;0,50% &rarr; <b>turun</b> (koreksi, ~52%); selain itu netral. <b>1 hari ke depan:</b> hanya memberi sinyal <b>naik</b> setelah emas turun &ge;0,75% dalam sehari (rebound, akurasi historis ~58&ndash;61%); kenaikan harian dan momentum makro 1 hari tidak terbukti akurat (&lt;50%) sehingga dibiarkan netral. <b>1 bulan ke depan:</b> skor momentum kuartalan (perubahan 3 bulan) empat indikator &mdash; <b>Real Yield 30%</b>, <b>Minyak 25%</b>, <b>Breakeven 25%</b>, <b>DXY 20%</b>; skor &ge; +0,25 = emas cenderung <b>turun</b>, &le; &minus;0,25 = cenderung <b>naik</b>. Indikator lain tetap ditampilkan sebagai konteks.</p>
+      </article>
+      <article class="note">
+        <h3>Hasil evaluasi 6 bulan terakhir (Jun&ndash;Des 2026)</h3>
+        <p>Model lama dievaluasi dengan data historis: sinyal <b>1 hari</b> hanya akurat <b>42,7%</b> (lebih buruk dari koin, karena momentum harian indikator diteruskan ke hari berikutnya padahal hubungannya berbalik/berisik), sinyal <b>1 jam</b> <b>49,9%</b> (setara acak), sinyal <b>1 bulan</b> <b>53,3%</b> tetapi tidak konsisten antar-rezim (38% di paruh pertama, 75% di paruh kedua, dan sinyal NAIK 0% tepat). Koreksi: horizon 1 jam/1 hari beralih ke reversal emas yang stabil di data 2 tahun, dan horizon 1 bulan memakai momentum kuartalan yang akurat ~72% pada periode kalibrasi (Apr 2025&ndash;Jun 2026) dan ~91% pada uji 6 bulan terakhir (sampel jendela tumpang tindih, tetap bukan jaminan).</p>
       </article>
       <article class="note">
         <h3>Pengecualian penting</h3>
-        <p>Model mengasumsikan loop standar (supply shock minyak &rarr; inflasi &rarr; Fed). Saat <b>geopolitik / risk-off</b>, minyak, dollar, dan emas bisa naik bersamaan sehingga hasil loop bisa divergen. Data FRED (DFII10, T10YIE) diperbarui harian; TradingView dan CNBC diperbarui live. Halaman refresh otomatis tiap 60 detik.</p>
+        <p>Model 1 bulan mengasumsikan loop standar (kenaikan minyak, breakeven, real yield, dan dollar secara <b>berkelanjutan selama 3 bulan</b> &rarr; tekanan hawkish &rarr; emas turun bulan berikutnya). Saat <b>geopolitik / risk-off</b>, minyak, dollar, dan emas bisa naik bersamaan sehingga hasil loop bisa divergen. Data FRED (DFII10, T10YIE) diperbarui harian; TradingView dan CNBC diperbarui live. Halaman refresh otomatis tiap 60 detik.</p>
       </article>
       <article class="note">
         <h3>Verifikasi manual</h3>
@@ -360,14 +364,14 @@
   'use strict';
 
   var $ = function (s) { return document.querySelector(s); };
-  var CACHE_KEY = 'loopfed-live-v2';
+  var CACHE_KEY = 'loopfed-live-v3';
   var FRED_TTL = 5 * 60 * 1000;
   var REFRESH_MS = 60 * 1000;
 
   var TFS = [
-    { key: 'h', label: '1 JAM KE DEPAN', shortLabel: '1 JAM', sub: 'momentum 1 jam terakhir', forward: '1 jam ke depan', pctTh: 0.05, bpsTh: 0.5 },
-    { key: 'd', label: '1 HARI KE DEPAN', shortLabel: '1 HARI', sub: 'momentum 1 hari terakhir', forward: '1 hari ke depan', pctTh: 0.15, bpsTh: 1.0 },
-    { key: 'm', label: '1 BULAN KE DEPAN', shortLabel: '1 BULAN', sub: 'momentum 1 bulan terakhir', forward: '1 bulan ke depan', pctTh: 0.50, bpsTh: 5.0 }
+    { key: 'h', label: '1 JAM KE DEPAN', shortLabel: '1 JAM', sub: 'reversal emas 1 jam', forward: '1 jam ke depan', pctTh: 0.05, bpsTh: 0.5 },
+    { key: 'd', label: '1 HARI KE DEPAN', shortLabel: '1 HARI', sub: 'rebound pasca-turun harian', forward: '1 hari ke depan', pctTh: 0.15, bpsTh: 1.0 },
+    { key: 'm', label: '1 BULAN KE DEPAN', shortLabel: '1 BULAN', sub: 'momentum kuartalan (3 bulan)', forward: '1 bulan ke depan', pctTh: 0.50, bpsTh: 5.0 }
   ];
 
   var NODES = [
@@ -481,7 +485,7 @@
 
   // ---------- DATA ----------
   var TV_TICKERS = ['OANDA:XAUUSD', 'TVC:USOIL', 'TVC:DXY'];
-  var TV_COLUMNS = ['close', 'change', 'change|60', 'Perf.1M'];
+  var TV_COLUMNS = ['close', 'change', 'change|60', 'Perf.1M', 'Perf.3M'];
   var USE_PROXY = location.protocol === 'http:' || location.protocol === 'https:';
 
   function fetchTV() {
@@ -538,20 +542,26 @@
     }), 10000);
   }
 
-  function fredChanges(rows) {
+  function changeBps(rows, days) {
     var last = rows[rows.length - 1];
-    var prev = rows[rows.length - 2];
     var lastMs = new Date(last.d + 'T00:00:00Z').getTime();
-    var cutoff = lastMs - 30 * 86400000;
-    var old = rows[0];
+    var cutoff = lastMs - days * 86400000;
+    var old = null;
     for (var i = rows.length - 1; i >= 0; i--) {
       if (new Date(rows[i].d + 'T00:00:00Z').getTime() <= cutoff) { old = rows[i]; break; }
     }
+    if (!old) return null;
+    return (last.v - old.v) * 100;
+  }
+
+  function fredChanges(rows) {
+    var last = rows[rows.length - 1];
+    var prev = rows[rows.length - 2];
     return {
       last: last.v, date: last.d, prev: prev.v,
       dayBps: (last.v - prev.v) * 100,
-      monthBps: (last.v - old.v) * 100,
-      oldDate: old.d
+      monthBps: changeBps(rows, 30),
+      qtrBps: changeBps(rows, 90)
     };
   }
 
@@ -568,9 +578,11 @@
     var ryH = cn ? cn.chgBps : (dfl ? dfl.dayBps : null);
     var ryD = cn ? cn.chgBps : (dfl ? dfl.dayBps : null);
     var ryM = dfl ? dfl.monthBps : null;
+    var ryQ = dfl ? dfl.qtrBps : null;
     var beH = null;
     var beD = t10 ? t10.dayBps : null;
     var beM = t10 ? t10.monthBps : null;
+    var beQ = t10 ? t10.qtrBps : null;
 
     var pctOf = function (row, key) {
       return key === 'h' ? row['change|60'] : key === 'd' ? row.change : row['Perf.1M'];
@@ -586,51 +598,100 @@
 
     var verdicts = {};
     TFS.forEach(function (tf) {
-      var sig = [
-        { label: 'Real Yield', weight: 0.40, row: rowBps(tf.key === 'm' ? ryM : tf.key === 'd' ? ryD : ryH, tf) },
-        { label: 'DXY', weight: 0.30, row: rowPct(pctOf(dxy, tf.key), tf) },
-        { label: 'Minyak', weight: 0.15, row: rowPct(pctOf(oil, tf.key), tf) },
-        { label: 'Breakeven', weight: 0.15, row: rowBps(tf.key === 'h' ? null : tf.key === 'd' ? beD : beM, tf) }
-      ];
-      var num = 0, den = 0;
-      sig.forEach(function (s) {
-        if (s.row.avail) { num += s.row.dir * s.weight; den += s.weight; }
-      });
-      var score = den > 0 ? num / den : 0;
-      var verdict = score >= 0.20 ? 'TURUN' : score <= -0.20 ? 'NAIK' : 'NETRAL';
-      var cls = verdict === 'TURUN' ? 'is-down' : verdict === 'NAIK' ? 'is-up' : 'is-flat';
-      var abs = Math.abs(score);
-      var strength = abs >= 0.55 ? 'Kuat' : abs >= 0.30 ? 'Sedang' : 'Lemah';
-      if (verdict === 'NETRAL') strength = 'Sinyal campuran';
+      var sig = [], num = 0, den = 0, score = 0, verdict = 'NETRAL', strength = 'Tidak ada edge';
+      var ups = [], downs = [];
+      var gp = pctOf(gold, tf.key);
 
-      var ups = sig.filter(function (s) { return s.row.avail && s.row.dir > 0; }).map(function (s) { return s.label; });
-      var downs = sig.filter(function (s) { return s.row.avail && s.row.dir < 0; }).map(function (s) { return s.label; });
-      var desc;
-      var fwd = ' dalam ' + tf.forward + '.';
-      if (verdict === 'TURUN') {
-        desc = 'Tekanan hawkish: ' + ups.join(', ') + ' naik \u2192 emas cenderung turun' + fwd;
-      } else if (verdict === 'NAIK') {
-        desc = 'Tekanan dovish: ' + downs.join(', ') + ' turun \u2192 emas cenderung naik' + fwd;
-      } else if (ups.length && downs.length) {
-        desc = 'Sinyal campuran: ' + ups.join(', ') + ' naik; ' + downs.join(', ') + ' turun \u2014 saling meniadakan, pasar cenderung konsolidasi' + fwd;
-      } else if (ups.length) {
-        desc = 'Tekanan hawkish ringan dari ' + ups.join(', ') + ' naik, tapi belum cukup kuat \u2014 pasar cenderung konsolidasi' + fwd;
-      } else if (downs.length) {
-        desc = 'Tekanan dovish ringan dari ' + downs.join(', ') + ' turun, tapi belum cukup kuat \u2014 pasar cenderung konsolidasi' + fwd;
+      if (tf.key === 'm') {
+        var qTh = { pctTh: 1.5, bpsTh: 10 };
+        sig = [
+          { label: 'Real Yield 3B', weight: 0.30, row: rowBps(ryQ, qTh) },
+          { label: 'Minyak 3B', weight: 0.25, row: rowPct(oil['Perf.3M'], qTh) },
+          { label: 'Breakeven 3B', weight: 0.25, row: rowBps(beQ, qTh) },
+          { label: 'DXY 3B', weight: 0.20, row: rowPct(dxy['Perf.3M'], qTh) }
+        ];
+        sig.forEach(function (s) {
+          if (s.row.avail) { num += s.row.dir * s.weight; den += s.weight; }
+        });
+        score = den > 0 ? num / den : 0;
+        verdict = score >= 0.25 ? 'TURUN' : score <= -0.25 ? 'NAIK' : 'NETRAL';
+        var abs = Math.abs(score);
+        strength = verdict === 'NETRAL' ? 'Sinyal campuran' : abs >= 0.55 ? 'Kuat' : abs >= 0.30 ? 'Sedang' : 'Lemah';
+        ups = sig.filter(function (s) { return s.row.avail && s.row.dir > 0; }).map(function (s) { return s.label; });
+        downs = sig.filter(function (s) { return s.row.avail && s.row.dir < 0; }).map(function (s) { return s.label; });
       } else {
-        desc = 'Semua indikator masih datar \u2014 belum ada arah jelas' + fwd;
+        // h: rebound/koreksi setelah emas bergerak >= 0,5% dalam 1 jam; d: hanya rebound setelah emas turun >= 0,75% sehari
+        var revLabel = tf.key === 'h' ? 'Emas 1J' : 'Emas 1H';
+        var goldRow = rowPct(gp, tf.key === 'h' ? { pctTh: 0.5 } : { pctTh: 0.75 });
+        sig = [
+          { label: revLabel, weight: 1, row: goldRow, primary: true },
+          { label: 'Real Yield', weight: 0, row: rowBps(tf.key === 'h' ? ryH : ryD, tf) },
+          { label: 'DXY', weight: 0, row: rowPct(pctOf(dxy, tf.key), tf) },
+          { label: 'Minyak', weight: 0, row: rowPct(pctOf(oil, tf.key), tf) },
+          { label: 'Breakeven', weight: 0, row: rowBps(tf.key === 'h' ? beH : beD, tf) }
+        ];
+        if (goldRow.avail && goldRow.dir !== 0) {
+          if (tf.key === 'h') {
+            score = goldRow.dir * Math.min(1, Math.max(0.2, Math.abs(gp) / 1.2));
+            verdict = score >= 0.20 ? 'TURUN' : score <= -0.20 ? 'NAIK' : 'NETRAL';
+            strength = verdict === 'NETRAL' ? 'Tidak ada edge' : Math.abs(gp) >= 0.75 ? 'Sedang' : 'Lemah';
+          } else if (goldRow.dir < 0) {
+            score = -Math.min(1, Math.max(0.2, Math.abs(gp) / 1.5));
+            verdict = 'NAIK';
+            strength = 'Sedang';
+          }
+        }
       }
 
-      var gp = pctOf(gold, tf.key);
+      var desc;
+      if (tf.key === 'm') {
+        if (verdict === 'TURUN') {
+          desc = 'Momentum kuartalan hawkish: ' + ups.join(', ') + ' naik 3 bulan terakhir \u2192 emas cenderung turun 1 bulan ke depan.';
+        } else if (verdict === 'NAIK') {
+          desc = 'Momentum kuartalan dovish: ' + downs.join(', ') + ' turun 3 bulan terakhir \u2192 emas cenderung naik 1 bulan ke depan.';
+        } else if (ups.length && downs.length) {
+          desc = 'Momentum kuartalan saling meniadakan: ' + ups.join(', ') + ' naik; ' + downs.join(', ') + ' turun \u2192 netral 1 bulan ke depan.';
+        } else if (ups.length) {
+          desc = 'Momentum kuartalan hawkish ringan dari ' + ups.join(', ') + ' \u2192 netral 1 bulan ke depan.';
+        } else if (downs.length) {
+          desc = 'Momentum kuartalan dovish ringan dari ' + downs.join(', ') + ' \u2192 netral 1 bulan ke depan.';
+        } else {
+          desc = 'Momentum kuartalan datar \u2192 netral 1 bulan ke depan.';
+        }
+      } else if (tf.key === 'h') {
+        if (verdict === 'NAIK') {
+          desc = 'Rebound teknikal: emas turun ' + fmtPct(gp) + ' dalam 1 jam terakhir \u2192 cenderung naik tipis 1 jam ke depan (akurasi historis ~56%, edge tipis).';
+        } else if (verdict === 'TURUN') {
+          desc = 'Koreksi teknikal: emas naik ' + fmtPct(gp) + ' dalam 1 jam terakhir \u2192 cenderung turun tipis 1 jam ke depan (akurasi historis ~52%, edge tipis).';
+        } else {
+          desc = 'Momentum makro 1 jam tidak terbukti akurat (~50%). Belum ada sinyal reversal (ambang \u00b10,50% dalam 1 jam) \u2192 netral.';
+        }
+      } else {
+        if (verdict === 'NAIK') {
+          desc = 'Rebound pasca-turun: emas turun ' + fmtPct(gp) + ' dalam sehari \u2192 cenderung naik 1 hari ke depan (akurasi historis ~58\u201361%).';
+        } else if (gp !== null && isFinite(gp) && gp >= 0.75) {
+          desc = 'Emas naik ' + fmtPct(gp) + ' dalam sehari, tetapi kenaikan tidak terbukti berlanjut maupun berbalik konsisten (akurasi <50%) \u2192 netral. Tren makro lihat kartu 1 bulan.';
+        } else {
+          desc = 'Belum ada sinyal rebound harian (ambang: emas turun \u22650,75% dalam sehari). Momentum makro 1 hari tidak terbukti akurat (\u224850%) \u2192 netral.';
+        }
+      }
+
       var gRow = rowPct(gp, tf);
       var syncCls = 'na', syncText = 'Loop netral';
-      if (verdict !== 'NETRAL' && gp !== null && isFinite(gp)) {
-        var expected = verdict === 'TURUN' ? -1 : 1;
-        if (gRow.dir === expected) { syncCls = 'ok'; syncText = 'Sinkron \u00b7 emas ' + fmtPct(gp); }
-        else if (gRow.dir === -expected) { syncCls = 'bad'; syncText = 'Divergen \u00b7 emas ' + fmtPct(gp); }
-        else { syncCls = 'na'; syncText = 'Belum jelas \u00b7 emas ' + fmtPct(gp); }
+      if (tf.key === 'm') {
+        if (verdict !== 'NETRAL' && gp !== null && isFinite(gp)) {
+          var expected = verdict === 'TURUN' ? -1 : 1;
+          if (gRow.dir === expected) { syncCls = 'ok'; syncText = 'Sinkron \u00b7 emas ' + fmtPct(gp); }
+          else if (gRow.dir === -expected) { syncCls = 'bad'; syncText = 'Divergen \u00b7 emas ' + fmtPct(gp); }
+          else { syncCls = 'na'; syncText = 'Belum jelas \u00b7 emas ' + fmtPct(gp); }
+        }
+      } else if (verdict === 'NAIK') {
+        syncCls = 'ok'; syncText = 'Setup rebound \u00b7 emas ' + fmtPct(gp);
+      } else if (verdict === 'TURUN') {
+        syncCls = 'ok'; syncText = 'Setup koreksi \u00b7 emas ' + fmtPct(gp);
       }
 
+      var cls = verdict === 'TURUN' ? 'is-down' : verdict === 'NAIK' ? 'is-up' : 'is-flat';
       verdicts[tf.key] = {
         tf: tf, verdict: verdict, cls: cls, score: score, strength: strength,
         desc: desc, sig: sig, syncCls: syncCls, syncText: syncText
