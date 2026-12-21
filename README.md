@@ -9,6 +9,7 @@ Dashboard live hubungan Minyak, Inflasi (Breakeven), Fed (Real Yield), Dollar (D
 - Data live tanpa API key: TradingView Scanner (XAU/USD, WTI, DXY), FRED (DFII10, T10YIE), CNBC Quote (US10YTIP 10Y TIPS)
 - Jam WIB real-time dan jam akhir prediksi rolling (now + 1 jam, + 24 jam, + 1 bulan)
 - Kesimpulan otomatis NAIK / TURUN / NETRAL dengan skor, kekuatan sinyal, dan status Sinkron/Divergen terhadap emas
+- Model dikalibrasi ulang dari evaluasi 6 bulan terakhir (Jun–Des 2026) + 2 tahun data harian: horizon 1 jam & 1 hari memakai reversal teknikal emas (momentum makro harian tidak terbukti akurat); horizon 1 bulan memakai momentum kuartalan (3 bulan) — Real Yield 30%, Minyak 25%, Breakeven 25%, DXY 20%, ambang netral ±0,25
 - Diagram alur Minyak -> Inflasi -> Fed -> Dollar -> Emas
 - Auto-refresh tiap 60 detik, cache data terakhir di browser
 - Proxy serverless `/api/proxy` (Vercel Function) agar FRED, TradingView, dan CNBC tetap bisa diakses dari HTTPS tanpa masalah CORS; jika FRED tidak bisa diakses dari server, Real Yield & Breakeven diambil dari data yield curve Treasury AS (fallback otomatis)
